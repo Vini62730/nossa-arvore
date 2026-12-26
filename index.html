@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#24503d">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' data: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self'; font-src 'self'; img-src 'self' data: blob: https://www.google.com/images/cleardot.gif; connect-src 'self' data: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Nossa Árvore</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
@@ -40,6 +40,7 @@
   <section id="page" hidden></section>
   <aside id="panel" hidden aria-label="Ficha da pessoa"></aside>
 </div>
+<div id="bk" role="status" hidden><span>Há mudanças sem cópia no seu Google Drive.</span><button id="bkgo" class="b pri">Guardar agora</button><button id="bkno" class="x" aria-label="Lembrar mais tarde">×</button></div>
 <div id="toast" role="status" hidden></div>
 <script src="config.js"></script><script src="arvore.js"></script>
 </body>
