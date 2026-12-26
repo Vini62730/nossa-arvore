@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#24503d">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://apis.google.com; style-src 'self'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' data: https://*.googleapis.com; frame-src https://*.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Nossa Árvore</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icone-192.png"><link rel="apple-touch-icon" href="icone-192.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<main id="gate"><div class="card"><img src="icone-192.png" alt="" width="84" height="84"><h1>Nossa Árvore</h1><div id="gbody"><p>Abrindo a árvore…</p></div></div></main>
+<div id="app" hidden>
+  <header>
+    <button id="burger" class="ic" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <strong>Nossa Árvore</strong><span id="test">Teste, família inventada</span>
+    <button id="find" class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><span>Procurar pessoa</span></button>
+    <button id="new" class="b edit">+ Pessoa</button><button id="pdf" class="b pri">Gerar PDF</button>
+  </header>
+  <nav id="nav" aria-label="Menu"><b>Nossa Árvore</b><button data-v="arvore">Árvore</button><button data-v="pessoas">Pessoas</button><button data-v="acesso" class="own">Familiares com acesso</button><button data-v="copia" class="own">Cópia de segurança</button><div><small id="who"></small><button id="out">Sair da conta</button></div></nav>
+  <div id="veil"></div>
+  <section id="tree">
+    <div id="tools">
+      <div id="models" class="seg" role="group" aria-label="Visualização">
+        <button data-m="A"><svg viewBox="0 0 24 24"><path d="M12 8v4M5 16v-4h14v4M9 4h6v4H9zM2 16h6v4H2zM16 16h6v4h-6z"/></svg><span>Descendentes</span></button>
+        <button data-m="B"><svg viewBox="0 0 24 24"><path d="M12 16v-4M5 8v4h14V8M9 16h6v4H9zM2 4h6v4H2zM16 4h6v4h-6z"/></svg><span>Antepassados</span></button>
+        <button data-m="C"><svg viewBox="0 0 24 24"><path d="M2 18a10 10 0 0 1 20 0zM8 18a4 4 0 0 1 8 0M12 8v6M5 11l4 4M19 11l-4 4"/></svg><span>Leque</span></button>
+        <button data-m="D"><svg viewBox="0 0 24 24"><path d="M12 21v-8M12 16l-4-3M12 15l4-3M7 14a4 4 0 0 1-1-7 6 6 0 0 1 12 0 4 4 0 0 1-1 7z"/></svg><span>Desenhada</span></button>
+      </div>
+      <button id="chroot" title="Trocar de quem é a árvore"><small>Árvore de</small><b id="rootname"></b></button><select id="depth"></select>
+    </div>
+    <svg id="svg" role="application" aria-label="Árvore genealógica. Arraste para mover."><g id="g"></g></svg>
+    <div id="zoom"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button><button id="zall">Ver tudo</button></div>
+    <div id="empty" hidden><h2>A árvore ainda está vazia</h2><p class="edit">Comece pela pessoa que você quiser. Depois, toque nela para adicionar pais, cônjuges e filhos.</p><div class="row edit"><button id="new2" class="b pri">Adicionar a primeira pessoa</button><button id="imp" class="b own">Trazer de um arquivo</button></div></div>
+  </section>
+  <section id="page" hidden></section>
+  <aside id="panel" hidden aria-label="Ficha da pessoa"></aside>
+</div>
+<div id="toast" role="status" hidden></div>
+<script src="config.js"></script><script src="arvore.js"></script>
+</body>
+</html>
