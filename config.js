@@ -8,3 +8,6 @@ window.ARVORE_CONFIG = {
   messagingSenderId: '422518068541',
   appId: '1:422518068541:web:a860b53a736cce117a6154',
 };
+
+// Código da pessoa por quem a árvore começa ao abrir. Se ela não existir na árvore aberta, o site escolhe sozinho.
+window.ARVORE_INICIO = 'vpq7tzt5e';
