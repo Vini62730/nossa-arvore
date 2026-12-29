@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#24503d">
+<meta property="og:title" content="Ajude a completar a nossa árvore">
+<meta property="og:description" content="Preencha as datas que você sabe. Não precisa de conta nem de senha.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://firestore.googleapis.com; base-uri 'none'; form-action 'none'">
+<title>Ajude a completar a nossa árvore</title>
+<link rel="icon" href="icone-192.png">
+<link rel="stylesheet" href="completar.css">
+</head>
+<body>
+<header><img src="icone-192.png" alt="" width="44" height="44"><div><h1>Ajude a completar a nossa árvore</h1><p id="titulo"></p></div></header>
+<main>
+  <div id="topo" hidden><button id="falta" class="b dest" type="button">Falta alguém? Adicionar pessoa</button><button id="sugerir" class="b dest" type="button">Corrigir ou sugerir</button></div>
+  <section id="intro" hidden>
+    <p>Procure o seu nome e o de quem você conhece, preencha as datas que souber e toque em <b>Enviar</b>. Se não souber o dia, vale só o ano.</p>
+    <p class="mut">As datas que você envia não aparecem para ninguém nesta página. Só quem cuida da árvore vê, confere e aprova.</p>
+    <label class="f"><span>Seu nome</span><input id="quem" type="text" maxlength="80" autocomplete="name" placeholder="Para sabermos quem ajudou"></label>
+    <label class="f"><span>Procurar</span><input id="busca" type="search" autocomplete="off" placeholder="Digite um nome"></label>
+    <p id="conta" class="mut" role="status"></p>
+  </section>
+  <div id="cab" class="linha cab" aria-hidden="true" hidden><span>Nome</span><span>Nascimento</span><span>Casamento</span><span>Falecimento</span><span></span></div>
+  <div id="lista"></div>
+  <p id="aviso" role="status">Abrindo a lista…</p>
+</main>
+<div id="toast" role="status" hidden></div>
+<script src="config.js"></script><script src="completar.js"></script>
+</body>
+</html>
