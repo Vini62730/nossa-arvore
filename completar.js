@@ -31,7 +31,7 @@
   }
 
   async function carregar() {
-    if (!/^[a-z0-9]{20,40}$/.test(codigo)) return fechado('Este link está incompleto. Peça para enviarem de novo.');
+    if (!/^[a-z0-9]{12,40}$/.test(codigo)) return fechado('Este link está incompleto. Peça para enviarem de novo.');
     let r; try { r = await fetch(`${url}${base}/coleta/${codigo}?${chave}`, { cache: 'no-store' }); } catch { return fechado('Não consegui abrir a lista. Confira a internet e atualize a página.'); }
     if (r.status === 429) return fechado('Muita gente abriu a lista hoje. Tente de novo amanhã.');
     if (!r.ok) return fechado('Este link não está mais aberto. Fale com quem enviou.');
