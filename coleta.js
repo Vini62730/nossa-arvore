@@ -15,6 +15,11 @@ window.ArvoreColeta = {
     }
     return f;
   },
+  // Nome que aparece no alto da página dos familiares: todas as famílias da árvore.
+  tituloPublico(a) {
+    const n = (window.ARVORE_FAMILIAS || []).filter(f => a.p.has(f.p)).map(f => f.nome);
+    return n.length > 1 ? 'Famílias ' + n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1] : a.titulo();
+  },
   tela(a) {
     const { tt, bt, aviso, erro, perguntar, loja } = a, corpo = tt('div', {}, tt('p', { cls: 'mut' }, 'Abrindo…')), arvore = a.arvore();
     let info = null, respostas = [], parar = null, ocupado = false, vivo = true;
@@ -57,7 +62,7 @@ window.ArvoreColeta = {
     const pintar = () => {
       if (!vivo) return;
       const cas = a.caixa('Pedir também as datas de casamento', info && info.casamentos !== undefined ? info.casamentos : true), n = Object.keys(this.faltas(a, true)).length;
-      const criar = () => bt('Criar link', () => fazer(async () => { info = await loja.criar(arvore, { titulo: a.titulo(), casamentos: cas.box.checked, f: this.faltas(a, cas.box.checked) }); ouvir(); }, 'Link criado.'), 'pri');
+      const criar = () => bt('Criar link', () => fazer(async () => { info = await loja.criar(arvore, { titulo: this.tituloPublico(a), casamentos: cas.box.checked, f: this.faltas(a, cas.box.checked) }); ouvir(); }, 'Link criado.'), 'pri');
       const datas = respostas.filter(r => r.tipo === 'datas'), out = [];
       if (!info || !info.codigo) out.push(tt('div', { cls: 'card' }, tt('h3', {}, 'Criar o link'), tt('p', {}, `Faltam ${n} datas na árvore. O link abre sem login, e quem abrir vê os nomes completos, de quem a pessoa é filha e o que falta. Nenhuma data aparece.`), cas, tt('div', { cls: 'row' }, criar())));
       else if (!info.aberta) out.push(tt('div', { cls: 'card' }, tt('h3', {}, 'O link está fechado'), tt('p', {}, respostas.length ? 'Resolva as respostas abaixo antes de criar outro link.' : 'Ninguém mais consegue abrir o link antigo. Você pode criar outro.'), !respostas.length && cas, !respostas.length && tt('div', { cls: 'row' }, criar())));
@@ -67,7 +72,7 @@ window.ArvoreColeta = {
         out.push(tt('div', { cls: 'card' }, tt('h3', {}, 'Link para os familiares'), campo,
           tt('div', { cls: 'row' }, bt('Copiar link', async () => { try { await navigator.clipboard.writeText(link()); aviso('Link copiado.'); } catch { campo.select(); aviso('Copie o texto selecionado.'); } }, 'pri'), tt('a', { cls: 'b', href: 'https://wa.me/?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener noreferrer' }, 'Enviar no WhatsApp'), tt('a', { cls: 'b', href: link(), target: '_blank', rel: 'noopener noreferrer' }, 'Ver a página')),
           tt('p', {}, faltam === 1 ? 'Ainda falta 1 data na lista.' : `Ainda faltam ${faltam} datas na lista.`), tt('p', { cls: 'mut' }, 'Quem tiver o link vê os nomes da lista. Feche o link quando terminar.'), cas,
-          tt('div', { cls: 'row' }, bt('Atualizar a lista', () => fazer(async () => { const f = lista(cas.box.checked); await loja.atualizar(info.codigo, { f, casamentos: cas.box.checked, titulo: a.titulo() }); }, 'Lista atualizada com o que falta agora.')),
+          tt('div', { cls: 'row' }, bt('Atualizar a lista', () => fazer(async () => { const f = lista(cas.box.checked); await loja.atualizar(info.codigo, { f, casamentos: cas.box.checked, titulo: this.tituloPublico(a) }); }, 'Lista atualizada com o que falta agora.')),
             bt('Fechar o link', async () => { if (await perguntar('Fechar o link?', 'A página deixa de abrir na hora e os nomes saem dela. As respostas que já chegaram continuam aqui.', 'Fechar o link')) fazer(() => loja.atualizar(info.codigo, { aberta: false, f: {} }), 'Link fechado.'); }, 'danger'))));
       }
       if (info && info.codigo) out.push(tt('h2', {}, respostas.length ? `Para você conferir (${respostas.length})` : 'Para você conferir'), respostas.length ? null : tt('p', { cls: 'mut' }, 'Nenhuma resposta esperando.'),
