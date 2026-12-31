@@ -11,3 +11,12 @@ window.ARVORE_CONFIG = {
 
 // Código da pessoa por quem a árvore começa ao abrir. Se ela não existir na árvore aberta, o site escolhe sozinho.
 window.ARVORE_INICIO = 'vpq7tzt5e';
+
+// Famílias do menu Famílias. Cada uma começa na pessoa indicada pelo código.
+window.ARVORE_FAMILIAS = [
+  { nome: 'Soares Branco', p: 'vpq7tzt5e' },
+  { nome: 'Carvalho', p: 'xpg79k7uf' },
+  { nome: 'Boaventura Barbosa', p: 'na54rmn4u' },
+  { nome: 'Almeida', p: 'e9ywgr2wz' },
+  { nome: 'Gomes Barbosa', p: 'hz7d6kggy' },
+];
