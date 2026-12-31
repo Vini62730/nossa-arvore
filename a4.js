@@ -2,7 +2,7 @@
 // Só calcula onde cada texto e linha ficam; quem desenha é o arvore.js.
 window.ArvoreA4 = (() => {
   const PW = 595.28, PH = 841.89, TINTA = '#2b2a24', CINZA = '#5f5d50', VERDE = '#24503d', AVISO = '#8a6d1c';
-  const CORES = ['#2f6b4f', '#a3541f', '#2d5f86', '#7a3f6d', '#a03a4a', '#8a6d1c', '#1f6f78', '#5b4a9c'], NEUTRA = '#6b5c4d';
+  const CORES = ['#2f6b4f', '#a3541f', '#2d5f86', '#7a3f6d', '#a03a4a', '#8a6d1c', '#1f6f78', '#5b4a9c', '#a8327a', '#5b7d1a', '#1b3a6b', '#6a1b4d', '#455a64'], NEUTRA = '#6b5c4d';
   const sup = n => ['', '¹', '²', '³'][n] || '(' + n + ')';
   const clara = (c, q) => '#' + [1, 3, 5].map(i => Math.round(255 - (255 - parseInt(c.slice(i, i + 2), 16)) * q).toString(16).padStart(2, '0')).join('');
 
@@ -30,7 +30,13 @@ window.ArvoreA4 = (() => {
 
     // Enquanto houver um filho só com família própria, ele entra no alto, junto dos pais.
     const topo = [raiz];
-    while (topo[topo.length - 1].k.length === 1 && topo[topo.length - 1].k[0].k.length) topo.push(topo[topo.length - 1].k[0]);
+    // O mesmo vale quando só um dos filhos tem descendentes: os irmãos dele vão para uma linha à parte, e cada ramo abaixo ganha a sua cor.
+    const irmaos = [];
+    for (;;) {
+      const u = topo[topo.length - 1], cf = u.k.filter(k => k.k.length); if (cf.length !== 1) break;
+      const so = u.k.filter(k => k !== cf[0]); if (so.length) irmaos.push({ de: u.n, so });
+      topo.push(cf[0]);
+    }
     const base = topo[topo.length - 1], ramos = base.k;
     let c = 0;
     ramos.forEach(r => { r.cor = r.k.length ? CORES[c++ % CORES.length] : NEUTRA; });
@@ -119,6 +125,25 @@ window.ArvoreA4 = (() => {
       if (i < cs.length - 1) { traco(pg, [[cx, y], [cx, y + cs[0].corpo * .8]], NEUTRA, .8); y += cs[0].corpo * .8; }
     });
 
+    // Abaixo dos casais: quantos descendentes há em cada geração e os irmãos sem descendentes registrados
+    const cont = o.contagem && o.contagem.itens.length ? o.contagem : null;
+    const linhasIrmaos = (corpo, w) => irmaos.flatMap(z => quebrar([{ s: `Outros filhos de ${z.de}, sem filhos registrados: `, b: 1, f: CINZA }, ...z.so.flatMap((n, q) => [...pedacos(n, TINTA, 0, CINZA, CINZA), { s: q < z.so.length - 1 ? ' · ' : '', f: CINZA }])], corpo, w));
+    const porExtras = (pg, x, y, w, corpo, grande) => {
+      if (cont && grande) {
+        const n = cont.itens.length, v = 6, cw = Math.min(82, (w - (n - 1) * v) / n), tw = n * cw + (n - 1) * v, x0 = x + (w - tw) / 2, tit = `Descendentes de ${cont.nome}`;
+        if (pg) {
+          pg.push({ k: 't', x: x + w / 2, y: y + 10, s: tit, size: Math.min(10.5, 10.5 * w / larg(tit, 10.5, 1)), bold: 1, fill: VERDE });
+          cont.itens.forEach(([r, q], k) => { const xx = x0 + k * (cw + v); ret(pg, xx, y + 17, cw, 38, '#eef3e8', 4, '#c9d6bf'); pg.push({ k: 't', x: xx + cw / 2, y: y + 35, s: String(q), size: 16, bold: 1, fill: VERDE }, { k: 't', x: xx + cw / 2, y: y + 48, s: r, size: Math.min(9, 9 * (cw - 6) / larg(r, 9)), fill: CINZA }); });
+        }
+        y += 65;
+      } else if (cont) {
+        const q = quebrar([{ s: `Descendentes de ${cont.nome}: `, b: 1, f: VERDE }, ...cont.itens.flatMap(([r, c], k) => [{ s: `${r} ${c}`, f: TINTA }, { s: k < cont.itens.length - 1 ? ' · ' : '.', f: CINZA }])], corpo, w);
+        if (pg) escrever(pg, q, x, y, corpo, corpo * 1.3); y += q.length * corpo * 1.3 + 2;
+      }
+      const li = linhasIrmaos(corpo, w); if (li.length) { if (pg) escrever(pg, li, x, y, corpo, corpo * 1.3); y += li.length * corpo * 1.3 + 4; }
+      return y;
+    };
+
     // Legenda
     const chefe = base.n.split(' ')[0], comFilhos = ramos.filter(r => r.k.length);
     const legenda = [
@@ -132,7 +157,7 @@ window.ArvoreA4 = (() => {
       const pg = [], M = 22, W = PW - 2 * M, cs = caixas(9.5), ht = alturaTopo(cs), lt = larg(o.titulo, 19, 1), lc = Math.max(...cs.map(b => b.w)), lado = lt + lc + 20 <= W;
       pg.push({ k: 't', x: M, y: M + 16, s: o.titulo, size: Math.min(19, 19 * W / lt), bold: 1, fill: VERDE, anchor: 'start' }, { k: 't', x: M, y: M + 29, s: resumo + ' · ' + o.data, size: 8, fill: CINZA, anchor: 'start' });
       const yt = lado ? M : M + 38; porTopo(pg, cs, lado ? PW - M - lc / 2 : PW / 2, yt, W);
-      const y0 = Math.max(M + 36, yt + ht) + 9, hl = porLegenda(null, 0, 0, W, 6.6), y1 = PH - M - hl - 4;
+      const yx = Math.max(M + 36, yt + ht) + 7, y0 = porExtras(pg, M, yx, W, 7.4, false) + (cont || irmaos.length ? 4 : 2), hl = porLegenda(null, 0, 0, W, 6.6), y1 = PH - M - hl - 4;
       let melhor = null;
       const itens = ramos.flatMap(r => listar(r, r.cor, 1, [], []));
       for (const n of [2, 3, 4, 5]) for (let corpo = 11; corpo >= 3; corpo -= .1) {
@@ -183,7 +208,7 @@ window.ArvoreA4 = (() => {
     const f = Math.min(32, 32 * W / larg(o.titulo, 32, 1));
     capa.push({ k: 't', x: PW / 2, y: M + 28, s: o.titulo, size: f, bold: 1, fill: VERDE }, { k: 't', x: PW / 2, y: M + 46, s: resumo + ' · ' + o.data, size: 11, fill: CINZA });
     const cs = caixas(13); porTopo(capa, cs, PW / 2, M + 62, W);
-    const cy = M + 62 + alturaTopo(cs) + 18, hl = porLegenda(null, 0, 0, W, 8.6), fim = y1 - hl - 10, cw = (W - 24) / 3;
+    const cy0 = porExtras(capa, M, M + 62 + alturaTopo(cs) + 14, W, 9, true) + 6, hl = porLegenda(null, 0, 0, W, 8.6), fim = y1 - hl - 10, cw = (W - 24) / 3; let cy = cy0, alvo = capa, desvio = 0;
     const cartoes = corpo => ramos.map(r => {
       const tit = quebrar([{ s: r.n + (r.vida ? ' ' + r.vida : ''), b: 1, f: '#ffffff' }], corpo * 1.12, cw - 14), a = corpo * 1.22, un = quebrar(pedacosUniao(r, CINZA, r.cor), corpo, cw - 14);
       const li = r.k.length ? r.k.flatMap(k => quebrar([{ s: k.n, f: TINTA }, ...(k.marca && k.marca !== 'sem' ? [{ s: k.marca, f: r.cor, b: 1 }] : []), ...(k.vida ? [{ s: ' ' + k.vida, f: CINZA }] : [])], corpo, cw - 14)) : [[{ x: 0, s: 'Sem filhos registrados', p: { f: '#77756a' } }]];
@@ -191,18 +216,20 @@ window.ArvoreA4 = (() => {
       return { r, corpo, a, tit, un, li, ht, hu, hp, h: ht + hu + li.length * a + 9 + hp };
     });
     let cols;
-    for (let corpo = 10; corpo >= 4; corpo -= .25) {
+    const caber = (teto, piso) => { for (let corpo = 10; corpo >= piso; corpo -= .25) {
       cols = [[], [], []]; const hs = [0, 0, 0];
       cartoes(corpo).forEach(q => { const k = hs.indexOf(Math.min(...hs)); cols[k].push([q, hs[k]]); hs[k] += q.h + 9; });
-      if (Math.max(...hs) - 9 <= fim - cy) break;
-    }
+      if (Math.max(...hs) - 9 <= teto) return true;
+    } return false; };
+    // Se os ramos não couberem na capa com letra boa de ler, eles ganham uma página só para eles
+    if (!caber(fim - cy, 8)) { alvo = []; desvio = 1; cy = M + 40; paginas.splice(1, 0, alvo); alvo.push({ k: 't', x: PW / 2, y: M + 20, s: 'Os ramos da família', size: 20, bold: 1, fill: VERDE }); caber(y1 - cy, 4); }
     cols.forEach((col, k) => col.forEach(([q, dy]) => {
       const x = M + k * (cw + 12), yy = cy + dy, r = q.r;
-      ret(capa, x, yy, cw, q.h, '#fffefb', 5, r.cor); ret(capa, x, yy, cw, q.ht, r.cor, 5);
-      escrever(capa, q.tit, x + 7, yy + 3, q.corpo * 1.12, q.corpo * 1.3);
-      let t = yy + q.ht + 4; if (q.hu) { escrever(capa, q.un, x + 7, t, q.corpo, q.a); t += q.hu; }
-      escrever(capa, q.li, x + 7, t, q.corpo, q.a); t += q.li.length * q.a + 5;
-      if (q.hp) { traco(capa, [[x, t], [x + cw, t]], '#d3dacd'); capa.push({ k: 't', x: x + 7, y: t + q.corpo * 1.12 + 1, s: `${gente(r)} pessoas neste ramo · página ${onde.get(r) + ini}`, size: q.corpo * .9, bold: 1, fill: r.cor, anchor: 'start' }); }
+      ret(alvo, x, yy, cw, q.h, '#fffefb', 5, r.cor); ret(alvo, x, yy, cw, q.ht, r.cor, 5);
+      escrever(alvo, q.tit, x + 7, yy + 3, q.corpo * 1.12, q.corpo * 1.3);
+      let t = yy + q.ht + 4; if (q.hu) { escrever(alvo, q.un, x + 7, t, q.corpo, q.a); t += q.hu; }
+      escrever(alvo, q.li, x + 7, t, q.corpo, q.a); t += q.li.length * q.a + 5;
+      if (q.hp) { traco(alvo, [[x, t], [x + cw, t]], '#d3dacd'); alvo.push({ k: 't', x: x + 7, y: t + q.corpo * 1.12 + 1, s: `${gente(r)} pessoas neste ramo · página ${onde.get(r) + ini + desvio}`, size: q.corpo * .9, bold: 1, fill: r.cor, anchor: 'start' }); }
     }));
     porLegenda(capa, M, fim + 10, W, 8.6);
     paginas.forEach((p, i) => p.push({ k: 't', x: M, y: PH - 20, s: o.titulo, size: 8, fill: '#77756a', anchor: 'start' }, { k: 't', x: PW - M - 12, y: PH - 20, s: String(i + 1 + ini), size: 9, bold: 1, fill: '#77756a', anchor: 'start' }));
