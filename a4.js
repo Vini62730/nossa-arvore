@@ -8,7 +8,7 @@ window.ArvoreA4 = (() => {
 
   function gerar(o) {
     // o: raiz, tipo ('E' ou 'F'), titulo, data, limite, unioes(id), filhos(uniao), pessoa(id), outro(uniao, id), vida(pessoa), largura(texto, negrito) em corpo 1
-    const vistos = new Set(), medidas = new Map();
+    const vistos = new Set(o.vistos || []), ini = o.inicio || 0, medidas = new Map();
     const larg = (s, corpo, b) => { const k = (b ? 'n' : 'c') + s; if (!medidas.has(k)) medidas.set(k, o.largura(s, b)); return medidas.get(k) * corpo; };
     let total = 0, geracoes = 0;
     const conta = (id, g) => { if (id && !vistos.has(id)) { vistos.add(id); total++; } geracoes = Math.max(geracoes, g); };
@@ -126,7 +126,7 @@ window.ArvoreA4 = (() => {
       [{ s: 'Letras: ', b: 1, f: TINTA }, { s: 'faixa colorida', b: 1, f: VERDE }, { s: `, filhos de ${chefe}; `, f: CINZA }, { s: 'negrito colorido', b: 1, f: VERDE }, { s: ', netos; ', f: CINZA }, { s: 'negrito preto', b: 1, f: TINTA }, { s: ', bisnetos; ', f: CINZA }, { s: 'preto comum', f: TINTA }, { s: ', gerações seguintes; cinza, cônjuges e companheiros.', f: CINZA }],
       [{ s: 'Sinais: ', b: 1, f: TINTA }, { s: '† falecido(a)  ·  + casamento  ·  ~ relacionamento ou união estável  ·  (div.) divorciados  ·  (sep.) separados  ·  ¹ ² ³ de qual união é cada filho(a).', f: CINZA }]];
     const porLegenda = (pg, x, y, w, corpo) => { for (const l of legenda) { const q = quebrar(l, corpo, w); if (pg) escrever(pg, q, x, y, corpo, corpo * 1.25); y += q.length * corpo * 1.25 + corpo * .25; } return y; };
-    const resumo = `${total} ${total === 1 ? 'pessoa' : 'pessoas'} em ${geracoes} ${geracoes === 1 ? 'geração' : 'gerações'}`;
+    const resumo = `${o.parte ? o.parte + ' · ' : ''}${total} ${total === 1 ? 'pessoa' : 'pessoas'} em ${geracoes} ${geracoes === 1 ? 'geração' : 'gerações'}`;
 
     if (o.tipo === 'E') {
       const pg = [], M = 22, W = PW - 2 * M, cs = caixas(9.5), ht = alturaTopo(cs), lt = larg(o.titulo, 19, 1), lc = Math.max(...cs.map(b => b.w)), lado = lt + lc + 20 <= W;
@@ -148,7 +148,7 @@ window.ArvoreA4 = (() => {
         col.forEach(([r, y]) => porLinha(pg, r, melhor.e, x, y0 + y, melhor.w));
       });
       porLegenda(pg, M, y1 + 6, W, 6.6);
-      return { paginas: [pg], corpo: melhor ? melhor.e.corpo : 0, total, w: PW, h: PH };
+      return { paginas: [pg], vistos, corpo: melhor ? melhor.e.corpo : 0, total, w: PW, h: PH };
     }
 
     // Caderno
@@ -202,11 +202,11 @@ window.ArvoreA4 = (() => {
       escrever(capa, q.tit, x + 7, yy + 3, q.corpo * 1.12, q.corpo * 1.3);
       let t = yy + q.ht + 4; if (q.hu) { escrever(capa, q.un, x + 7, t, q.corpo, q.a); t += q.hu; }
       escrever(capa, q.li, x + 7, t, q.corpo, q.a); t += q.li.length * q.a + 5;
-      if (q.hp) { traco(capa, [[x, t], [x + cw, t]], '#d3dacd'); capa.push({ k: 't', x: x + 7, y: t + q.corpo * 1.12 + 1, s: `${gente(r)} pessoas neste ramo · página ${onde.get(r)}`, size: q.corpo * .9, bold: 1, fill: r.cor, anchor: 'start' }); }
+      if (q.hp) { traco(capa, [[x, t], [x + cw, t]], '#d3dacd'); capa.push({ k: 't', x: x + 7, y: t + q.corpo * 1.12 + 1, s: `${gente(r)} pessoas neste ramo · página ${onde.get(r) + ini}`, size: q.corpo * .9, bold: 1, fill: r.cor, anchor: 'start' }); }
     }));
     porLegenda(capa, M, fim + 10, W, 8.6);
-    paginas.forEach((p, i) => p.push({ k: 't', x: M, y: PH - 20, s: o.titulo, size: 8, fill: '#77756a', anchor: 'start' }, { k: 't', x: PW - M - 12, y: PH - 20, s: String(i + 1), size: 9, bold: 1, fill: '#77756a', anchor: 'start' }));
-    return { paginas, corpo: 10, total, w: PW, h: PH };
+    paginas.forEach((p, i) => p.push({ k: 't', x: M, y: PH - 20, s: o.titulo, size: 8, fill: '#77756a', anchor: 'start' }, { k: 't', x: PW - M - 12, y: PH - 20, s: String(i + 1 + ini), size: 9, bold: 1, fill: '#77756a', anchor: 'start' }));
+    return { paginas, vistos, corpo: 10, total, w: PW, h: PH };
   }
   return { gerar };
 })();
