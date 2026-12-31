@@ -21,17 +21,18 @@
     <button id="find" class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M16 16l4 4"/></svg><span>Procurar pessoa</span></button>
     <button id="new" class="b edit">+ Pessoa</button><button id="pdf" class="b pri"><span class="lg">Gerar&nbsp;</span>PDF</button>
   </header>
-  <nav id="nav" aria-label="Menu"><b>Nossa Árvore</b><button data-v="arvore">Árvore</button><button id="trees">Trocar de árvore</button><button data-v="pessoas">Pessoas</button><button data-v="coleta" class="own">Pedir datas à família</button><button data-v="acesso" class="own">Familiares com acesso</button><button data-v="copia" class="own">Cópia de segurança</button><div><small id="who"></small><button id="out">Sair da conta</button></div></nav>
+  <nav id="nav" aria-label="Menu"><b>Nossa Árvore</b><button data-v="arvore">Árvore</button><button id="trees">Trocar de árvore</button><button data-v="pessoas">Pessoas</button><button data-v="aniversarios">Aniversários<span id="anivn"></span></button><button data-v="coleta" class="own">Pedir datas à família</button><button data-v="acesso" class="own">Familiares com acesso</button><button data-v="copia" class="own">Cópia de segurança</button><div><small id="who"></small><button id="out">Sair da conta</button></div></nav>
   <div id="veil"></div>
   <section id="tree">
     <div id="tools">
       <div id="models" class="seg" role="group" aria-label="Visualização">
+        <button data-m="T"><svg viewBox="0 0 24 24"><path d="M3 4h7v5H3zM14 4h7v5h-7zM3 15h7v5H3zM14 15h7v5h-7z"/></svg><span>Todos</span></button>
         <button data-m="A"><svg viewBox="0 0 24 24"><path d="M12 8v4M5 16v-4h14v4M9 4h6v4H9zM2 16h6v4H2zM16 16h6v4h-6z"/></svg><span>Descendentes</span></button>
         <button data-m="B"><svg viewBox="0 0 24 24"><path d="M12 16v-4M5 8v4h14V8M9 16h6v4H9zM2 4h6v4H2zM16 4h6v4h-6z"/></svg><span>Antepassados</span></button>
         <button data-m="C"><svg viewBox="0 0 24 24"><path d="M2 18a10 10 0 0 1 20 0zM8 18a4 4 0 0 1 8 0M12 8v6M5 11l4 4M19 11l-4 4"/></svg><span>Leque</span></button>
         <button data-m="D"><svg viewBox="0 0 24 24"><path d="M12 21v-8M12 16l-4-3M12 15l4-3M7 14a4 4 0 0 1-1-7 6 6 0 0 1 12 0 4 4 0 0 1-1 7z"/></svg><span>Desenhada</span></button>
       </div>
-      <button id="chroot" title="Trocar de quem é a árvore"><small>Árvore de</small><b id="rootname"></b></button><select id="depth"></select>
+      <span id="conta" class="mut" hidden></span><button id="chroot" title="Trocar de quem é a árvore"><small>Árvore de</small><b id="rootname"></b></button><select id="depth"></select>
     </div>
     <svg id="svg" role="application" aria-label="Árvore genealógica. Arraste para mover."><g id="g"></g></svg>
     <div id="zoom"><button id="zin" aria-label="Aproximar">+</button><button id="zout" aria-label="Afastar">−</button><button id="zall">Ver tudo</button></div>
